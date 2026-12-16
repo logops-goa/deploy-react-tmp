@@ -5,13 +5,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/health': 'http://localhost:3000',
       '/api': 'http://localhost:3000',
     },
   },
   preview: {
     proxy: {
-      '/health': 'http://localhost:3000',
       '/api': 'http://localhost:3000',
     },
   },

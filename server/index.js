@@ -7,7 +7,7 @@ import { performance } from 'node:perf_hooks'
 const { Pool } = pg
 const app = express()
 const pool = new Pool()
-const schemaPath = new URL('./schema.sql', import.meta.url)
+const schemaPath = new URL('../supabase/migrations/20261216000000_create_health_checks.sql', import.meta.url)
 const port = Number(process.env.PORT || 3000)
 
 app.get('/ready', async (_request, response) => {
@@ -19,7 +19,7 @@ app.get('/ready', async (_request, response) => {
   }
 })
 
-app.get('/health', async (_request, response) => {
+app.get(['/health', '/api/health'], async (_request, response) => {
   const startedAt = performance.now()
 
   try {

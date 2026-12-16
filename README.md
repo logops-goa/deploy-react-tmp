@@ -1,32 +1,40 @@
 # Fieldnote deployment monitor
 
-A React dashboard backed by an API and PostgreSQL. Dashboard health checks are saved to the `health_checks` table.
+A React dashboard deployed to Vercel, with serverless API functions and PostgreSQL hosted by Supabase. Dashboard health checks are saved to `public.health_checks`.
 
-## Run locally for development
+## Supabase setup
+
+1. In Supabase, open **Project Settings > Database > Connection string** and select **Transaction pooler**.
+2. Copy the connection string into `DATABASE_URL` in the Vercel project's environment variables. Keep `sslmode=require`; URL-encode special characters in the password.
+3. Before the first deploy, run `supabase/migrations/20261216000000_create_health_checks.sql` once in the Supabase SQL Editor.
+
+The Vercel functions do not run database migrations automatically. Apply later migration files to Supabase before deploying code that depends on them.
+
+## Deploy to Vercel
+
+Import the repository into Vercel and deploy with the Vite defaults (`npm run build`, output directory `dist`). Add `DATABASE_URL` to the Vercel project's Production and Preview environments as needed, then redeploy after setting it. Vercel serves `/api/health` and `/api/health-checks` from the functions in `api/`.
+
+## Run locally
 
 ```sh
 cp .env.example .env
 npm install
+```
+
+Set `DATABASE_URL` in `.env`, apply the migration to Supabase, then start the local API and frontend in separate terminals:
+
+```sh
 npm run api
 ```
 
-In a second terminal, start the Vite frontend:
+In another terminal:
 
 ```sh
 npm run dev
 ```
 
-Start PostgreSQL before the API with `docker compose up -d db`. The API creates its table on startup. Vite proxies `GET /health` and `/api/*` to the API on port `3000`.
+The local Vite server proxies `/api/*` to the Express API on port `3000`.
 
-## Run the full stack
+`GET /api/health` checks the database and records a row. `GET /api/health-checks` returns the latest checks (up to 100).
 
-```sh
-cp .env.example .env
-docker compose up --build
-```
-
-Open `http://localhost:8080`. PostgreSQL data is kept in the `postgres_data` volume. Use `docker compose down` to stop the stack without deleting the data.
-
-`GET /health` checks the database and records a row. `GET /api/health-checks` returns the latest checks (up to 100). Internal container probes use `/ready` and do not add history rows.
-
-The checked-in `.env.example` contains local development values only. Change `POSTGRES_PASSWORD` to a strong secret before deploying anywhere beyond a local machine.
+Do not commit `.env` or expose `DATABASE_URL` to browser code. It is only read by server-side API functions.

@@ -18,7 +18,7 @@ export default function App() {
   async function checkHealth() {
     setChecking(true)
     try {
-      const response = await fetch('/health', { cache: 'no-store' })
+      const response = await fetch('/api/health', { cache: 'no-store' })
       if (!response.ok) throw new Error('Health check failed')
       const result = await response.json()
       setHealth(result.status === 'healthy' ? 'healthy' : 'degraded')
@@ -88,7 +88,7 @@ export default function App() {
           <article className="metric">
             <span className="metric-label">Last health check</span>
             <div className="metric-value">{checkedAt}</div>
-            <span className="metric-note">GET /health</span>
+            <span className="metric-note">GET /api/health</span>
           </article>
         </div>
       </section>
@@ -101,7 +101,7 @@ export default function App() {
         <div className="check-row">
           <span className={`check-symbol ${health}`} aria-hidden="true">{health === 'healthy' ? '✓' : health === 'degraded' ? '!' : '·'}</span>
           <div className="check-name"><strong>Application endpoint</strong><span>HTTP health probe</span></div>
-          <code>/health</code>
+          <code>/api/health</code>
           <span className={`check-result ${health}`}>{health}</span>
           <span className="check-latency">{health === 'healthy' ? '< 1s' : '—'}</span>
         </div>
