@@ -5,8 +5,9 @@ A React dashboard deployed to Vercel, with serverless API functions and PostgreS
 ## Supabase setup
 
 1. In Supabase, open **Project Settings > Database > Connection string** and select **Transaction pooler**.
-2. Copy the connection string into `DATABASE_URL` in the Vercel project's environment variables. Set `sslmode=verify-full` for strict certificate and hostname verification; URL-encode special characters in the password.
-3. Before the first deploy, run `supabase/migrations/20261216000000_create_health_checks.sql` once in the Supabase SQL Editor.
+2. Copy the connection string into `DATABASE_URL` in the Vercel project's environment variables. URL-encode special characters in the password and preserve Supabase's `supa` query parameter. The API adds `uselibpqcompat=true&sslmode=require` in code.
+3. This mode encrypts the database connection but does not validate the server certificate identity. For certificate verification, use Supabase's CA certificate with `sslmode=verify-full` instead.
+4. Before the first deploy, run `supabase/migrations/20261216000000_create_health_checks.sql` once in the Supabase SQL Editor.
 
 The Vercel functions do not run database migrations automatically. Apply later migration files to Supabase before deploying code that depends on them.
 
